@@ -1,4 +1,4 @@
-from django.contrib.auth.models import User
+from auth_app.models import User
 from rest_framework import serializers
 from django.contrib.auth import authenticate
 
@@ -32,7 +32,7 @@ class RegistrationSerializer(serializers.ModelSerializer):
         account = User(
             email=self.validated_data['email'],
             username=self.validated_data['email'],
-            first_name=self.validated_data['fullname'],
+            fullname=self.validated_data['fullname'],
         )
         account.set_password(pw)
         account.save()

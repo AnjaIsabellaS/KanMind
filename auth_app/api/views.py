@@ -17,7 +17,7 @@ class RegistrationView(APIView):
             token, created = Token.objects.get_or_create(user=saved_account)
             data = {
                 'token': token.key,
-                'fullname': saved_account.first_name,
+                'fullname': saved_account.fullname,
                 'email': saved_account.email,
                 'user_id': saved_account.id,
             }
@@ -37,7 +37,7 @@ class CustomLoginView(APIView):
             token, created = Token.objects.get_or_create(user=user)
             data = {
                 'token': token.key,
-                'fullname': user.first_name,
+                'fullname': user.fullname,
                 'email': user.email,
                 'user_id': user.id,
             }
