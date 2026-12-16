@@ -1,5 +1,6 @@
 from django.contrib.auth.models import User
 from rest_framework import serializers
+from django.contrib.auth import authenticate
 
 
 class RegistrationSerializer(serializers.ModelSerializer):
@@ -36,3 +37,20 @@ class RegistrationSerializer(serializers.ModelSerializer):
         account.set_password(pw)
         account.save()
         return account
+
+
+class LoginSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+    password = serializers.CharField()
+
+    def validate(self, data):
+        email = data['email'].lower()
+        password = data['password']
+
+        user = authenticate(username=email, password=password)
+
+        if not user:
+            raise serializers.ValidationError('Invalid email or password')
+
+        data['user'] = user
+        return data
