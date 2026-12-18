@@ -3,6 +3,8 @@ from rest_framework import generics
 from rest_framework.permissions import IsAuthenticated
 from boards_app.models import Board
 from .serializers import BoardSerializer
+from .permissions import IsBoardOwnerOrMember
+from .serializers import BoardDetailSerializer, BoardSerializer
 
 
 class BoardListCreateView(generics.ListCreateAPIView):
@@ -15,3 +17,9 @@ class BoardListCreateView(generics.ListCreateAPIView):
 
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
+
+
+class BoardDetailView(generics.RetrieveAPIView):
+    queryset = Board.objects.all()
+    serializer_class = BoardDetailSerializer
+    permission_classes = [IsAuthenticated & IsBoardOwnerOrMember]
