@@ -1,5 +1,7 @@
 from rest_framework import serializers
 from boards_app.models import Board
+from auth_app.api.serializers import UserSerializer
+from tasks_app.api.serializers import BoardTaskSerializer
 
 
 class BoardSerializer(serializers.ModelSerializer):
@@ -33,3 +35,12 @@ class BoardSerializer(serializers.ModelSerializer):
 
     def get_tasks_high_prio_count(self, obj):
         return obj.tasks.filter(priority='high').count()
+
+
+class BoardDetailSerializer(serializers.ModelSerializer):
+    members = UserSerializer(many=True, read_only=True)
+    tasks = BoardTaskSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Board
+        fields = ['id', 'title', 'owner_id', 'members', 'tasks']
