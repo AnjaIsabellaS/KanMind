@@ -1,6 +1,7 @@
 from rest_framework import serializers
 from auth_app.api.serializers import UserSerializer
 from tasks_app.models import Task
+from auth_app.models import User
 
 
 class BoardTaskSerializer(serializers.ModelSerializer):
@@ -27,6 +28,15 @@ class BoardTaskSerializer(serializers.ModelSerializer):
 
 
 class TaskSerializer(BoardTaskSerializer):
+    assignee_id = serializers.PrimaryKeyRelatedField(
+        source='assignee', queryset=User.objects.all(),
+        write_only=True, required=False, allow_null=True,
+    )
+    reviewer_id = serializers.PrimaryKeyRelatedField(
+        source='reviewer', queryset=User.objects.all(),
+        write_only=True, required=False, allow_null=True,
+    )
+
     class Meta(BoardTaskSerializer.Meta):
         fields = [
             'id',
@@ -37,6 +47,20 @@ class TaskSerializer(BoardTaskSerializer):
             'priority',
             'assignee',
             'reviewer',
+            'assignee_id',
+            'reviewer_id',
             'due_date',
             'comments_count',
         ]
+
+    def validate(self, attrs):
+        board = attrs['board']
+        allowed_users = list(board.members.all()) + [board.owner]
+        assignee = attrs.get('assignee')
+        reviewer = attrs.get('reviewer')
+
+        if assignee and assignee not in allowed_users:
+            raise serializers.ValidationError({'assignee_id': 'User must be a member of the board.'})
+        if reviewer and reviewer not in allowed_users:
+            raise serializers.ValidationError({'reviewer_id': 'User must be a member of the board.'})
+        return attrs
