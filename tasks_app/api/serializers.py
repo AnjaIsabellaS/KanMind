@@ -24,3 +24,19 @@ class BoardTaskSerializer(serializers.ModelSerializer):
 
     def get_comments_count(self, obj):
         return 0
+
+
+class TaskSerializer(BoardTaskSerializer):
+    class Meta(BoardTaskSerializer.Meta):
+        fields = [
+            'id',
+            'board',
+            'title',
+            'description',
+            'status',
+            'priority',
+            'assignee',
+            'reviewer',
+            'due_date',
+            'comments_count',
+        ]
