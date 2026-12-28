@@ -60,3 +60,7 @@ class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ['id', 'email', 'fullname']
+
+
+class EmailCheckSerializer(serializers.Serializer):
+    email = serializers.EmailField()
