@@ -53,4 +53,4 @@ class BoardUpdateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Board
         fields = ['id', 'title', 'owner_data', 'members_data', 'members']
-        extra_kwargs = {'members': {'write_only': True}}       
+        extra_kwargs = {'members': {'write_only': True}}
