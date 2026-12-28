@@ -2,9 +2,8 @@ from django.db.models import Q
 from rest_framework import generics
 from rest_framework.permissions import IsAuthenticated
 from boards_app.models import Board
-from .serializers import BoardSerializer
 from .permissions import IsBoardOwnerOrMember
-from .serializers import BoardDetailSerializer, BoardSerializer
+from .serializers import BoardDetailSerializer, BoardSerializer, BoardUpdateSerializer
 
 
 class BoardListCreateView(generics.ListCreateAPIView):
@@ -19,7 +18,12 @@ class BoardListCreateView(generics.ListCreateAPIView):
         serializer.save(owner=self.request.user)
 
 
-class BoardDetailView(generics.RetrieveAPIView):
+class BoardDetailView(generics.RetrieveUpdateAPIView):
     queryset = Board.objects.all()
-    serializer_class = BoardDetailSerializer
     permission_classes = [IsAuthenticated & IsBoardOwnerOrMember]
+    http_method_names = ['get', 'patch']
+
+    def get_serializer_class(self):
+        if self.request.method == 'PATCH':
+            return BoardUpdateSerializer
+        return BoardDetailSerializer
