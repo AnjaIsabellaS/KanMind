@@ -1,9 +1,10 @@
 from rest_framework import status
 from rest_framework.authtoken.models import Token
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from .serializers import RegistrationSerializer, LoginSerializer
+from auth_app.models import User
+from .serializers import EmailCheckSerializer, LoginSerializer, RegistrationSerializer, UserSerializer
 
 
 class RegistrationView(APIView):
@@ -44,3 +45,21 @@ class CustomLoginView(APIView):
             return Response(data, status=status.HTTP_200_OK)
 
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+class EmailCheckView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        serializer = EmailCheckSerializer(data=request.query_params)
+
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+        email = serializer.validated_data['email']
+        user = User.objects.filter(email__iexact=email).first()
+
+        if user is None:
+            return Response({'error': 'Email not found'}, status=status.HTTP_404_NOT_FOUND)
+
+        return Response(UserSerializer(user).data, status=status.HTTP_200_OK)
