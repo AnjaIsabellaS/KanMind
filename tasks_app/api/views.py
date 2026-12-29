@@ -4,7 +4,8 @@ from rest_framework.permissions import IsAuthenticated
 from boards_app.api.permissions import IsBoardOwnerOrMember
 from boards_app.models import Board
 from tasks_app.models import Task
-from .serializers import TaskSerializer
+from .permissions import IsTaskBoardOwnerOrMember
+from .serializers import TaskSerializer, TaskUpdateSerializer
 
 
 class TaskCreateView(generics.CreateAPIView):
@@ -31,3 +32,10 @@ class ReviewingView(generics.ListAPIView):
 
     def get_queryset(self):
         return Task.objects.filter(reviewer=self.request.user)
+
+
+class TaskDetailView(generics.UpdateAPIView):
+    queryset = Task.objects.all()
+    serializer_class = TaskUpdateSerializer
+    permission_classes = [IsAuthenticated & IsTaskBoardOwnerOrMember]
+    http_method_names = ['patch']
