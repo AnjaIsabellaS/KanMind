@@ -54,7 +54,10 @@ class TaskSerializer(BoardTaskSerializer):
         ]
 
     def validate(self, attrs):
-        board = attrs['board']
+        if self.instance:
+            board = self.instance.board
+        else:
+            board = attrs['board']
         allowed_users = list(board.members.all()) + [board.owner]
         assignee = attrs.get('assignee')
         reviewer = attrs.get('reviewer')
@@ -64,3 +67,25 @@ class TaskSerializer(BoardTaskSerializer):
         if reviewer and reviewer not in allowed_users:
             raise serializers.ValidationError({'reviewer_id': 'User must be a member of the board.'})
         return attrs
+
+
+class TaskUpdateSerializer(TaskSerializer):
+
+    class Meta(TaskSerializer.Meta):
+        fields = [
+            'id',
+            'title',
+            'description',
+            'status',
+            'priority',
+            'assignee',
+            'reviewer',
+            'assignee_id',
+            'reviewer_id',
+            'due_date',
+        ]
+
+    def validate(self, attrs):
+        if 'board' in self.initial_data:
+            raise serializers.ValidationError({'board': 'Changing the board is not allowed.'})
+        return super().validate(attrs)
