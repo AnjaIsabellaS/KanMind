@@ -1,6 +1,6 @@
 from rest_framework import serializers
 from auth_app.api.serializers import UserSerializer
-from tasks_app.models import Task
+from tasks_app.models import Comment, Task
 from auth_app.models import User
 
 
@@ -24,7 +24,7 @@ class BoardTaskSerializer(serializers.ModelSerializer):
         ]
 
     def get_comments_count(self, obj):
-        return 0
+        return obj.comments.count()
 
 
 class TaskSerializer(BoardTaskSerializer):
@@ -89,3 +89,11 @@ class TaskUpdateSerializer(TaskSerializer):
         if 'board' in self.initial_data:
             raise serializers.ValidationError({'board': 'Changing the board is not allowed.'})
         return super().validate(attrs)
+
+
+class CommentSerializer(serializers.ModelSerializer):
+    author = serializers.CharField(source='author.fullname', read_only=True)
+
+    class Meta:
+        model = Comment
+        fields = ['id', 'created_at', 'author', 'content']
