@@ -5,7 +5,7 @@ from boards_app.api.permissions import IsBoardOwnerOrMember
 from boards_app.models import Board
 from tasks_app.models import Task
 from .permissions import IsTaskBoardOwnerOrMember, IsTaskCreatorOrBoardOwner
-from .serializers import TaskSerializer, TaskUpdateSerializer
+from .serializers import CommentSerializer, TaskSerializer, TaskUpdateSerializer
 
 
 class TaskCreateView(generics.CreateAPIView):
@@ -47,3 +47,13 @@ class TaskDetailView(generics.RetrieveUpdateDestroyAPIView):
         if self.request.method == 'DELETE':
             return [IsAuthenticated(), IsTaskCreatorOrBoardOwner()]
         return super().get_permissions()
+
+
+class CommentListView(generics.ListAPIView):
+    serializer_class = CommentSerializer
+    permission_classes = [IsAuthenticated & IsTaskBoardOwnerOrMember]
+
+    def get_queryset(self):
+        task = get_object_or_404(Task, pk=self.kwargs['task_id'])
+        self.check_object_permissions(self.request, task)
+        return task.comments.order_by('created_at')
